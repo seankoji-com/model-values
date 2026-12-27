@@ -71,7 +71,7 @@ PLANS = {
     "muse": dict(provider="Muse", plan="Muse Code Maximum ($200)", price=200, plan_cap=1549 * WK, models={},
                  cap_src="Assumed: Meta publishes Muse Code limits only as prompts per 5 hours (Maximum = 80× Everyday), so this assumes the same API-equivalent value per dollar as Claude Ultra's measured $1,549/week",
                  cap_url="https://ratelimitnow.com/limits/muse-code/",
-                 alt="Top Muse Code plan (80× Everyday).", other="Power ($50, 20× Everyday) has the same usage multiplier per dollar."),
+                 alt="Top Muse Code plan (80× Everyday).", other="Power ($50, 20× Everyday) has the same usage multiplier per dollar as Maximum ($200, 80×)."),
     "opencode": dict(provider="OpenCode Go", plan="OpenCode Go ($10)", price=10, plan_cap=None, models={},
                      cap_src="Official per-model monthly usage allowance on opencode.ai/go (limits are per model)",
                      cap_url="https://opencode.ai/go",

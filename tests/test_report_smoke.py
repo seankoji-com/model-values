@@ -36,8 +36,10 @@ class ReportSmokeTest(unittest.TestCase):
         self.assertTrue(points, "no public coding results")
         self.assertIsInstance(report["plans"], dict)
         self.assertTrue(report["plans"])
-        # The plan rows print price, tasks a month and cost per task side by side, so they must multiply out.
+        # The plan rows print price, tasks a month and cost per task side by side, so they must agree.
+        prices = {plan["plan"]: plan["price"] for plan in report["plans"].values()}
         for p in points:
+            self.assertEqual(p["price"], prices[p["plan"]], p["label"])
             self.assertAlmostEqual(p["tasks"] * p["per_task"], p["price"], delta=p["price"] * 0.02 + p["per_task"], msg=p["label"])
 
     def check_page(self, html):

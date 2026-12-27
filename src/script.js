@@ -419,7 +419,7 @@ function drawValueBars() {
     const col = MAKERS[best.maker] ? pcol(best.maker) : "var(--p-opencode)";
     const name = esc(best.maker || pl.provider);
     return `<div class="vb-row">
-        <div class="vb-name">${bestBadge} ${name} ${gradePill(best.grade)}<span class="vb-buys">$${pl.price}/mo · up to ${best.tasks.toLocaleString()} tasks/mo</span><span class="vb-plan">${planName(pl)} · ${esc(best.label)}${best.via_go ? " · via Go" : ""}</span></div>
+        <div class="vb-name">${bestBadge} ${name} ${gradePill(best.grade)}<span class="vb-buys">$${pl.price}/mo · up to ${best.tasks.toLocaleString()} tasks/mo <span>with ${esc(best.label)}</span></span><span class="vb-plan">${planName(pl)}</span></div>
         <div class="vb-track" aria-hidden="true"><div class="vb-fill ${best.grade}" style="--bar:${col};width:${Math.max(6, (1 / best.per_task) / maxWork * 100).toFixed(1)}%"></div></div>
         <div class="vb-val"><b>${Math.round(100 / best.per_task).toLocaleString()} per $100</b><span>${usd(best.per_task)}/task</span> <span>score ${best.idx}</span></div>
         ${other(pl)}
@@ -430,7 +430,7 @@ function drawValueBars() {
   const seg = segBtn(FLOORS[0]) + `<span class="vb-floors"><span class="vb-or">or score at least</span>${FLOORS.slice(1).map(f => segBtn(f, ` aria-label="Score at least ${f[1]}"`)).join("")}</span>`;
   document.getElementById("valuebars").innerHTML = `
     <div class="vb-head">
-      <div><h3>Tasks per $100 of plan</h3><span class="vb-sub">${barsFloor === "measured" ? "Cheapest measured point on each plan · longer is better" : `Cheapest point scoring ≥ ${barsFloor} on each plan, estimates included · longer is better`}</span></div>
+      <div><h3>Tasks per $100 of plan</h3><span class="vb-sub">${barsFloor === "measured" ? "Cheapest measured point on each plan · longer is better" : `Cheapest point scoring ≥ ${barsFloor} on each plan · longer is better`}</span></div>
       <div class="seg vb-seg" role="group" aria-label="Points to compare">${seg}</div>
     </div>
     ${bars}`;
