@@ -182,10 +182,10 @@ h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(27px, 3.1vw, 
 .vb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
 .vb-head h3 { font: 600 15px/1.3 var(--sans); margin: 0; }
 .vb-sub { display: block; font-size: 11.5px; color: var(--muted); text-align: left; margin-top: 2px; font-weight: 400; }
-.vb-seg { flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.vb-seg { flex: none; max-width: 60%; flex-wrap: wrap; justify-content: flex-end; }
 .vb-seg button { font-size: 10.5px; padding: 3px 7px; }
-.vb-floors { display: inline-flex; align-items: center; white-space: nowrap; }
-.vb-or { font-size: 10.5px; color: var(--muted); padding: 0 4px 0 7px; }
+.vb-floors { display: inline-flex; flex-wrap: wrap; align-items: center; }
+.vb-or { white-space: nowrap; font-size: 10.5px; color: var(--muted); padding: 0 4px 0 7px; }
 .vb-row { display: grid; grid-template-columns: minmax(200px, 268px) minmax(0, 1fr) 128px; gap: 4px 18px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); }
 .vb-row:last-child { border-bottom: 0; }
 .vb-row.empty .vb-track { background: transparent; border: 1px dashed var(--line-2); }
@@ -344,7 +344,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
 @media (max-width: 640px) {
   .chart-head span { display: none; }
   .vb-head { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .vb-seg { justify-content: flex-start; }
+  .vb-seg { max-width: 100%; justify-content: flex-start; }
   .vb-head span { text-align: left; }
   svg text { font-size: 10px; }
   svg .lbl { font-size: 10.5px; }
