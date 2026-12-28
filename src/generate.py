@@ -45,19 +45,20 @@ def v2(a, m, s):
 # ---------------- plans and capacity ----------------
 # Top plan per provider; OpenCode Go for models without a plan of their own.
 # Capacity is API-equivalent USD per month from public sources. "models" holds model-specific measurements;
-# other models on a plan use "plan_cap" and are graded inferred.
+# other models on a plan use "plan_cap" and are graded inferred. "other" compares the provider's other tiers, where known;
+# the page shows it beside the plan's bar as well as in the plans table.
 PLANS = {
     "claude": dict(provider="Claude", plan="Claude Ultra (was Max 20x)", price=200, plan_cap=1549 * WK,
                    models={"Opus 5.5": (1549 * WK, "wokey.ai plan median $1,549/week (Claude Code traffic) × 52/12 weeks. A RemakeBench receipt that was 96% Opus implies more, ≈$2,155/week"),
                            "Sonnet 5.5": (1549 * WK, "wokey.ai plan median $1,549/week × 52/12 weeks; one creator's Sonnet report (≈$1,523/week) agrees")},
                    cap_src="wokey.ai plan median $1,549/week (18 accounts, 26 Oct–2 Nov 2026) × 52/12 weeks, applied plan-wide",
                    cap_url="https://wokey.ai/claude-usage-limits",
-                   alt="Top Claude plan (Max 20x, renamed Ultra on 30 Oct 2026). Pro $20 measures the same value per dollar."),
+                   alt="Top Claude plan (Max 20x, renamed Ultra on 30 Oct 2026).", other="Pro $20 measures the same value per dollar."),
     "chatgpt": dict(provider="ChatGPT", plan="ChatGPT Pro $500 (Codex)", price=500, plan_cap=581 * WK * 6955 / 2897,
                     models={"GPT-6 Astra": (6955, "SemiAnalysis Astra-only measurement on Pro $500, $6,955/month (5 Oct 2026)")},
                     cap_src="No Sol-class measurement exists on Pro $500, so wokey's Pro $200 Sol median ($581/week × 52/12) is scaled by SemiAnalysis's Pro $500 ÷ Pro $200 ratio ($6,955 ÷ $2,897 = 2.40×) ≈ $1,395/week; codex-reset's Pro $500 estimates ($1,010–$1,640/week) bracket it",
                     cap_url="https://wokey.ai/codex-usage-limits",
-                    alt="Top ChatGPT plan. Per dollar it measures about 4% below Pro $200 (Astra-only: 13.9× vs 14.5×)."),
+                    alt="Top ChatGPT plan.", other="Per dollar it measures about 4% below Pro $200 (13.9× vs 14.5× the price, measured on GPT-6 Astra only)."),
     "gemini": dict(provider="Gemini", plan="Google AI Ultra 20× ($199.99)", price=199.99, plan_cap=4 * 3780.38, models={},
                    cap_src="Inferred: Google publishes no quota. Ultra 5× ($100) September scenario $3,780/month (range $1,890–$5,671) × 4, since Ultra 20× is 4× the 5× tier",
                    cap_url="https://aiandtractors.com/coding-agent-subscription-costs/",
@@ -70,11 +71,11 @@ PLANS = {
     "muse": dict(provider="Muse", plan="Muse Code Maximum ($200)", price=200, plan_cap=1549 * WK, models={},
                  cap_src="Assumed: Meta publishes Muse Code limits only as prompts per 5 hours (Maximum = 80× Everyday), so this assumes the same API-equivalent value per dollar as Claude Ultra's measured $1,549/week",
                  cap_url="https://ratelimitnow.com/limits/muse-code/",
-                 alt="Top Muse Code plan (80× Everyday). Power ($50, 20×) ties on multiplier per dollar."),
+                 alt="Top Muse Code plan (80× Everyday).", other="Power ($50, 20× Everyday) has the same usage multiplier per dollar as Maximum ($200, 80×)."),
     "opencode": dict(provider="OpenCode Go", plan="OpenCode Go ($10)", price=10, plan_cap=None, models={},
                      cap_src="Official per-model monthly usage allowance on opencode.ai/go (limits are per model)",
                      cap_url="https://opencode.ai/go",
-                     alt="Used for models with no plan of their own here (DeepSeek, Kimi). Go Plus $40 gives 2–4× the allowance per model: never better per dollar."),
+                     alt="Used for models with no plan of their own here (DeepSeek, Kimi).", other="Go Plus $40 gives 2–4× the allowance per model: never better per dollar."),
 }
 GO_ALLOWANCE = {"DeepSeek V4.1 Flash": 100, "Kimi K3": 15}
 MAKER = {"claude": "Claude", "chatgpt": "ChatGPT", "gemini": "Gemini", "grok": "Grok", "muse": "Muse"}
@@ -341,7 +342,7 @@ bench = dict(name="Agentic coding", long="Artificial Analysis Coding Agent Index
                    "other efforts for Fable, Haiku, Astra, Luna and Grok are modelled from AA's own Intelligence Index effort curves, Gemini 3.8 Flash and Muse Wonder Full use a reference effort curve, and Kimi K3.1 Pro is scaled from Kimi K3.",
              top=max(p["idx"] for p in points), median=statistics.median(p["idx"] for p in points), modes={"public": points})
 plans = {k: dict(provider=v["provider"], plan=v["plan"], price=v["price"], public=v["plan_cap"],
-                 sources=[note for _, note in v["models"].values()] + [v["cap_src"]], cap_url=v["cap_url"], alt=v["alt"])
+                 sources=[note for _, note in v["models"].values()] + [v["cap_src"]], cap_url=v["cap_url"], alt=v["alt"], other=v.get("other", ""))
          for k, v in PLANS.items()}
 os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
 json.dump(dict(benchmarks={"coding": bench}, plans=plans), open(OUT, "w"), indent=1)

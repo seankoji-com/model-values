@@ -405,27 +405,33 @@ function drawValueBars() {
   const empty = planRows.filter(r => !r.best);
   const rows = [...withBest, ...empty];
   const maxWork = Math.max(...withBest.map(r => 1 / r.best.per_task), 1);
+  const planName = pl => esc(pl.plan.replace(/ \(\$[\d.]+\)$/, ""));  // the row already shows the price
+  const other = pl => pl.other ? `<p class="vb-other">${esc(pl.other)}</p>` : "";
   const bars = rows.map(({ pl, best }) => {
     const planBadge = MAKERS[pl.provider] ? makerBadge(pl.provider) : goBadge;
     if (!best) return `<div class="vb-row empty">
-        <div class="vb-name">${planBadge} ${esc(pl.provider)}<span class="vb-plan">${esc(pl.plan)}</span></div>
+        <div class="vb-name">${planBadge} ${esc(pl.provider)}<span class="vb-buys">$${pl.price}/mo</span><span class="vb-plan">${planName(pl)}</span></div>
         <div class="vb-track" aria-hidden="true"></div>
         <div class="vb-val"><b>—</b><span>${barsFloor === "measured" ? "No measured point" : `No point ≥ ${barsFloor}`}</span></div>
+        ${other(pl)}
       </div>`;
     const bestBadge = MAKERS[best.maker] ? makerBadge(best.maker) : goBadge;
     const col = MAKERS[best.maker] ? pcol(best.maker) : "var(--p-opencode)";
     const name = esc(best.maker || pl.provider);
     return `<div class="vb-row">
-        <div class="vb-name">${bestBadge} ${name} ${gradePill(best.grade)}<span class="vb-plan">${esc(pl.plan)} · ${esc(best.label)}${best.via_go ? " · via Go" : ""}</span></div>
+        <div class="vb-name">${bestBadge} ${name} ${gradePill(best.grade)}<span class="vb-buys">$${pl.price}/mo · up to ${best.tasks.toLocaleString()} tasks/mo <span>with ${esc(best.label)}</span></span><span class="vb-plan">${planName(pl)}</span></div>
         <div class="vb-track" aria-hidden="true"><div class="vb-fill ${best.grade}" style="--bar:${col};width:${Math.max(6, (1 / best.per_task) / maxWork * 100).toFixed(1)}%"></div></div>
-        <div class="vb-val"><b>${Math.round(100 / best.per_task)} tasks</b><span>${usd(best.per_task)}/task<br>score ${best.idx}</span></div>
+        <div class="vb-val"><b>${Math.round(100 / best.per_task).toLocaleString()} per $100</b><span>${usd(best.per_task)}/task</span> <span>score ${best.idx}</span></div>
+        ${other(pl)}
       </div>`;
   }).join("");
-  const seg = FLOORS.map(([v, label]) => `<button type="button" data-floor="${v}" aria-pressed="${String(barsFloor === v)}">${label}</button>`).join("");
+  // "Measured" is an evidence filter and the numbers are score floors, so the switch says which is which.
+  const segBtn = ([v, label], name = "") => `<button type="button" data-floor="${v}" aria-pressed="${String(barsFloor === v)}"${name}>${label}</button>`;
+  const seg = segBtn(FLOORS[0]) + `<span class="vb-floors"><span class="vb-or">or score at least</span>${FLOORS.slice(1).map(f => segBtn(f, ` aria-label="Score at least ${f[1]}"`)).join("")}</span>`;
   document.getElementById("valuebars").innerHTML = `
     <div class="vb-head">
-      <div><h3>Tasks per $100 of plan</h3><span class="vb-sub">${barsFloor === "measured" ? "Cheapest measured point on each plan · longer is better" : `Cheapest point scoring ≥ ${barsFloor}`}</span></div>
-      <div class="seg vb-seg" role="group" aria-label="Value floor">${seg}</div>
+      <div><h3>Tasks per $100 of plan</h3><span class="vb-sub">${barsFloor === "measured" ? "Cheapest measured point on each plan · longer is better" : `Cheapest point scoring ≥ ${barsFloor} on each plan · longer is better`}</span></div>
+      <div class="seg vb-seg" role="group" aria-label="Points to compare">${seg}</div>
     </div>
     ${bars}`;
   if (pendingFloor) {
@@ -462,7 +468,7 @@ function frontierOf(pts) {
 function drawPlans() {
   const icon = { Claude: makerBadge("Claude"), ChatGPT: makerBadge("ChatGPT"), Gemini: makerBadge("Gemini"), Grok: makerBadge("Grok"), Muse: makerBadge("Muse"), "OpenCode Go": goBadge };
   document.getElementById("plans").innerHTML = `<thead><tr><th>Provider</th><th>Plan</th><th class="n">Price/mo (US$)</th><th class="n">Plan capacity/mo (API $)</th><th>Capacity evidence</th><th>Notes</th></tr></thead><tbody>` +
-    Object.values(DATA.plans).map(p => `<tr><td style="white-space:nowrap"><span style="display:inline-flex;align-items:center;gap:6px">${icon[p.provider] || ""}${esc(p.provider)}</span></td><td>${esc(p.plan)}</td><td class="n">$${p.price}</td><td class="n">${p.public ? "$" + Math.round(p.public).toLocaleString() : "per model"}</td><td class="note">${p.sources.map(x => esc(x)).join("<br>")} <a href="${esc(p.cap_url)}">Source</a></td><td class="note">${esc(p.alt)}</td></tr>`).join("") + "</tbody>";
+    Object.values(DATA.plans).map(p => `<tr><td style="white-space:nowrap"><span style="display:inline-flex;align-items:center;gap:6px">${icon[p.provider] || ""}${esc(p.provider)}</span></td><td>${esc(p.plan)}</td><td class="n">$${p.price}</td><td class="n">${p.public ? "$" + Math.round(p.public).toLocaleString() : "per model"}</td><td class="note">${p.sources.map(x => esc(x)).join("<br>")} <a href="${esc(p.cap_url)}">Source</a></td><td class="note">${esc([p.alt, p.other].filter(Boolean).join(" "))}</td></tr>`).join("") + "</tbody>";
 }
 
 // Working panel: the tapped point, or the cheapest measured point by default.
